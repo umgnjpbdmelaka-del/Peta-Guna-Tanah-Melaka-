@@ -319,7 +319,7 @@ dialog .tutup{float:right;font-size:12px;border:1px solid var(--color-border-lin
       <div class="sels"><select class="sel" id="selG1" aria-label="Tapis Guna Tanah 1"></select><select class="sel" id="selG2" aria-label="Tapis Guna Tanah 2"></select><select class="sel" id="selG3" aria-label="Tapis Guna Tanah 3"></select></div>
     </div>
     <div class="pilih" id="pilih" hidden></div>
-    <div class="peta" id="peta" tabindex="0" aria-label="Peta lot/poligon guna tanah. Seret untuk gerak, roda tetikus atau cubit untuk zum, klik lot/poligon untuk butiran.">
+    <div class="peta" id="peta" tabindex="0" aria-label="Peta lot/poligon guna tanah. Seret untuk gerak, pusing roda tetikus atau cubit untuk zum, klik lot/poligon untuk butiran.">
       <canvas id="cvBase"></canvas><canvas id="cvGL"></canvas><canvas id="cv2d"></canvas>
       <div class="ctl"><button type="button" id="zIn" aria-label="Zum masuk">+</button><button type="button" id="zOut" aria-label="Zum keluar">−</button><button type="button" id="btnAnl" aria-label="Analisis kawasan" title="Analisis kawasan" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg></button><button type="button" id="zHome" aria-label="Kembali ke kawasan dipilih"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <details class="lapis"><summary><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m2 13 10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Lapisan Data</summary><div class="bd">
@@ -655,7 +655,6 @@ function lukisLeg() {
   const satu = S.catOn.size === 1 ? [...S.catOn][0] : -1;
   $('legIsi').innerHTML = M.G1.map((g, i) => '<button type="button" class="legI' + (satu === i ? ' on' : satu >= 0 ? ' mati' : '') + '" data-i="' + i + '" title="Klik untuk tapis"><i style="background:' + rgb(warnaG1(i)) + infraSw(i) + '"></i>' + esc(g) + '</button>').join('');
 }
-try { if (innerWidth >= 1000) $('leg').open = true; } catch (e) {}
 $('legIsi').addEventListener('click', (e) => { const b = e.target.closest('.legI'); if (!b) return; const i = +b.dataset.i, satu = S.catOn.size === 1 ? [...S.catOn][0] : -1;
   $('selG1').value = String(satu === i ? -1 : i); $('selG1').dispatchEvent(new Event('change')); });
 function kemasPilih() {
@@ -674,8 +673,7 @@ function kemasPilih() {
     + '<div class="pt"><small>Pilihan · ' + esc(anl ? 'kawasan analisis' : namaKaw()) + '</small><b>' + laluan.map(esc).join(' › ') + '</b></div>'
     + '<div class="pv"><small>Keluasan</small><b>' + ha(h) + '<span>ha</span></b><em>' + (anl ? '—' : pct(pH) + ' daripada ' + esc(namaKaw())) + '</em>' + (anl ? '' : '<span class="meter"><i style="width:' + Math.min(100, pH) + '%;background:' + rgb(c) + '"></i></span>') + '</div>'
     + '<div class="pv"><small>Lot/poligon</small><b>' + fmt(st.n) + '</b><em>' + (anl ? 'dalam kawasan analisis' : pct(pL) + ' daripada ' + fmt(R.t[1]) + ' lot/poligon') + '</em>' + (anl ? '' : '<span class="meter"><i style="width:' + Math.min(100, pL) + '%;background:' + rgb(c) + '"></i></span>') + '</div>'
-    + '<div class="pb"><button type="button" class="btn" id="pilihZum">Zum ke pilihan</button><button type="button" class="btn" id="pilihX" aria-label="Kosongkan pilihan">Kosongkan</button></div>'
-    + '<div class="src">' + sumber + '</div>';
+    + '<div class="pb"><button type="button" class="btn" id="pilihZum">Zum ke pilihan</button><button type="button" class="btn" id="pilihX" aria-label="Kosongkan pilihan">Kosongkan</button></div>';
   el.hidden = false;
   $('pilihZum').onclick = () => P.zumTapis();
   $('pilihX').onclick = () => { $('selG1').value = '-1'; $('selG1').dispatchEvent(new Event('change')); };
@@ -1073,7 +1071,7 @@ const P = (() => {
   box.addEventListener('pointerleave', () => { stip.hidden = true; });
   box.addEventListener('pointerup', lepas); box.addEventListener('pointercancel', lepas);
   function zum(k, px, py) { const [x, y] = dari(px, py); o.v.s = Math.min(Math.max(o.v.s * k, 0.0008), 60); o.v.cx = x - (px - W / 2) / o.v.s; o.v.cy = y + (py - H / 2) / o.v.s; lukis(); }
-  box.addEventListener('wheel', (e) => { if (e.target.closest('.cari,.anl,.leg,.lapis')) return; if (!roda && !e.ctrlKey && document.activeElement !== box) return; e.preventDefault(); zum(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), e.offsetX, e.offsetY); }, {passive: false});
+  box.addEventListener('wheel', (e) => { if (e.target.closest('.cari,.anl,.leg,.lapis,.pop')) return; e.preventDefault(); const r = box.getBoundingClientRect(); zum(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
   box.addEventListener('pointerleave', () => { if (!ptr.size) roda = document.activeElement === box; });
   box.addEventListener('keydown', (e) => { const st = 80 / o.v.s, m = {ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, st], ArrowDown: [0, -st]}[e.key];
     if (m) { e.preventDefault(); o.v.cx += m[0]; o.v.cy += m[1]; lukis(); } else if (e.key === '+' || e.key === '=') zum(1.5, W / 2, H / 2); else if (e.key === '-') zum(1 / 1.5, W / 2, H / 2); });
